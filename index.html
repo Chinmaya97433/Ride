@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ride Cab Booking Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: #111;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background: #222;
+        }
+
+        nav button {
+            padding: 12px 20px;
+            margin: 5px;
+            border: none;
+            background: #444;
+            color: white;
+            cursor: pointer;
+        }
+
+        nav button:hover {
+            background: #ff9800;
+        }
+
+        section {
+            display: none;
+            padding: 20px;
+        }
+
+        .active {
+            display: block;
+        }
+
+        input, select {
+            padding: 8px;
+            margin: 8px 0;
+            width: 100%;
+        }
+
+        button.primary {
+            background: #28a745;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button.primary:hover {
+            background: #218838;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-box {
+            background: #fff;
+            padding: 20px;
+            margin: 10px 0;
+            border-left: 5px solid #ff9800;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>🚖 Ride Cab Booking Application</h2>
+</header>
+
+<nav>
+    <button onclick="showSection('passenger')">Passenger</button>
+    <button onclick="showSection('driver')">Driver</button>
+    <button onclick="showSection('admin')">Admin</button>
+</nav>
+
+<!-- Passenger Section -->
+<section id="passenger" class="active">
+    <h3>Passenger Ride Booking</h3>
+
+    <label>Pickup Location</label>
+    <input type="text" id="pickup" placeholder="Enter pickup location">
+
+    <label>Drop Location</label>
+    <input type="text" id="drop" placeholder="Enter drop location">
+
+    <label>Distance (KM)</label>
+    <input type="number" id="distance" placeholder="Enter distance">
+
+    <label>Select Cab Type</label>
+    <select id="cabType">
+        <option value="10">Mini (₹10/km)</option>
+        <option value="15">Sedan (₹15/km)</option>
+        <option value="20">SUV (₹20/km)</option>
+    </select>
+
+    <button class="primary" onclick="bookRide()">Book Ride</button>
+
+    <div id="rideResult" class="card" style="display:none;"></div>
+</section>
+
+<!-- Driver Section -->
+<section id="driver">
+    <h3>Driver Dashboard</h3>
+
+    <div class="dashboard-box">
+        <strong>Driver Name:</strong> Ramesh <br>
+        <strong>Status:</strong> <span id="driverStatus">Available</span>
+    </div>
+
+    <button class="primary" onclick="acceptRide()">Accept Ride</button>
+    <button class="primary" onclick="completeRide()">Complete Ride</button>
+</section>
+
+<!-- Admin Section -->
+<section id="admin">
+    <h3>Admin Dashboard</h3>
+
+    <div class="dashboard-box">
+        Total Rides: <span id="totalRides">0</span>
+    </div>
+
+    <div class="dashboard-box">
+        Total Revenue: ₹ <span id="totalRevenue">0</span>
+    </div>
+
+    <div class="dashboard-box">
+        Active Ride Status: <span id="rideStatus">No Ride</span>
+    </div>
+</section>
+
+<script>
+    let totalRides = 0;
+    let totalRevenue = 0;
+    let currentFare = 0;
+    let rideActive = false;
+
+    function showSection(id) {
+        document.querySelectorAll("section").forEach(sec => {
+            sec.classList.remove("active");
+        });
+        document.getElementById(id).classList.add("active");
+    }
+
+    function bookRide() {
+        let pickup = document.getElementById("pickup").value;
+        let drop = document.getElementById("drop").value;
+        let distance = document.getElementById("distance").value;
+        let rate = document.getElementById("cabType").value;
+
+        if(pickup === "" || drop === "" || distance === "") {
+            alert("Please fill all fields");
+            return;
+        }
+
+        currentFare = distance * rate;
+        rideActive = true;
+
+        document.getElementById("rideResult").style.display = "block";
+        document.getElementById("rideResult").innerHTML = `
+            <h4>Ride Confirmed ✅</h4>
+            Pickup: ${pickup} <br>
+            Drop: ${drop} <br>
+            Fare: ₹ ${currentFare} <br>
+            Driver Assigned: Ramesh
+        `;
+
+        document.getElementById("rideStatus").innerText = "Ride Booked";
+    }
+
+    function acceptRide() {
+        if(!rideActive) {
+            alert("No ride available");
+            return;
+        }
+        document.getElementById("driverStatus").innerText = "On Ride";
+        document.getElementById("rideStatus").innerText = "Ride in Progress";
+    }
+
+    function completeRide() {
+        if(!rideActive) {
+            alert("No active ride");
+            return;
+        }
+
+        document.getElementById("driverStatus").innerText = "Available";
+        document.getElementById("rideStatus").innerText = "Ride Completed";
+
+        totalRides++;
+        totalRevenue += parseInt(currentFare);
+
+        document.getElementById("totalRides").innerText = totalRides;
+        document.getElementById("totalRevenue").innerText = totalRevenue;
+
+        rideActive = false;
+        alert("Payment Successful 💳");
+    }
+</script>
+
+</body>
+</html>
